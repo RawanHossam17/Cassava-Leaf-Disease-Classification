@@ -68,8 +68,29 @@ def load_image(image_path):
     return image
 
 
-def create_dataset(df, training: bool = False, batch_size: int = BATCH_SIZE):
-    """Create a batched tf.data pipeline from a dataframe with proc_path/label."""
+# Runtime augmentation: used only for training images.
+# Set use_augmentation=False in create_dataset() for the baseline experiment.
+augmentation = keras.Sequential(
+    [
+        layers.RandomRotation(factor=20 / 360),
+        layers.RandomTranslation(height_factor=0.2, width_factor=0.2),
+        layers.RandomFlip(mode="horizontal"),
+    ],
+    name="runtime_augmentation",
+)
+
+
+def create_dataset(
+    df,
+    training: bool = False,
+    batch_size: int = BATCH_SIZE,
+    use_augmentation: bool = True,
+):
+    """Create a batched tf.data pipeline from a dataframe with proc_path/label.
+
+    Augmentation is applied only when training=True and use_augmentation=True.
+    Validation and test datasets remain unchanged.
+    """
     image_paths = df["proc_path"].values
     labels = df["label"].values
 
@@ -85,6 +106,13 @@ def create_dataset(df, training: bool = False, batch_size: int = BATCH_SIZE):
         lambda path, label: (load_image(path), label),
         num_parallel_calls=tf.data.AUTOTUNE,
     )
+
+    if training and use_augmentation:
+        dataset = dataset.map(
+            lambda image, label: (augmentation(image, training=True), label),
+            num_parallel_calls=tf.data.AUTOTUNE,
+        )
+
     dataset = dataset.batch(batch_size)
     dataset = dataset.prefetch(tf.data.AUTOTUNE)
     return dataset
