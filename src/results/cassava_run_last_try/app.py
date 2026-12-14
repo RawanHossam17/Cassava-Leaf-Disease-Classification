@@ -27,9 +27,7 @@ IMG_SIZE = int(os.getenv("IMG_SIZE", "256"))
 PREPROCESS = os.getenv("PREPROCESS", "rescale").lower()
 CLASS_ORDER = [c.strip() for c in os.getenv("CLASS_ORDER", "CBB,CBSD,CGM,CMD,Healthy").split(",")]
 
-# ----------------------------------------------------------------------------
-# Disease information (label index order follows the Kaggle competition)
-# ----------------------------------------------------------------------------
+
 DISEASES = {
     "CBB": {
         "name": "Cassava Bacterial Blight",
@@ -90,9 +88,7 @@ CLASS_KEYS = [c for c in CLASS_ORDER if c in DISEASES]
 CLASS_NAMES = [DISEASES[k]["name"] for k in CLASS_KEYS]
 
 
-# ----------------------------------------------------------------------------
-# Model loading (auto-detects framework from file type)
-# ----------------------------------------------------------------------------
+
 def load_model(path):
     """Return a function mapping a preprocessed HxWx3 float32 array to a 1-D score vector."""
     if not os.path.exists(path):
@@ -161,9 +157,7 @@ except Exception as exc:  # keep the UI alive so the error is visible
     PREDICT, LOAD_ERROR = None, str(exc)
 
 
-# ----------------------------------------------------------------------------
-# Inference
-# ----------------------------------------------------------------------------
+
 def preprocess(img: Image.Image) -> np.ndarray:
     img = img.convert("RGB").resize((IMG_SIZE, IMG_SIZE))
     x = np.asarray(img, dtype=np.float32)
@@ -239,9 +233,7 @@ def classify(image):
     return scores, note + result_card(CLASS_KEYS[top], float(probs[top]))
 
 
-# ----------------------------------------------------------------------------
-# Interface
-# ----------------------------------------------------------------------------
+
 CSS = """
 .gradio-container { max-width: 1040px !important; }
 .cl-title { font-size: 1.9rem; font-weight: 700; color: #1F4D3A; margin: 0.4rem 0 0.2rem; }
